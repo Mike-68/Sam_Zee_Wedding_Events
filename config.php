@@ -98,9 +98,13 @@ function blob_storage_enabled(): bool {
     return strtolower((string)(getenv('SAM_ZEE_STORAGE') ?: 'local')) === 'blob';
 }
 
+function blob_node_binary(): string {
+    return trim((string)(getenv('SAM_ZEE_NODE_BINARY') ?: (PHP_OS_FAMILY === 'Windows' ? 'node' : '/usr/local/bin/node')));
+}
+
 function blob_store_file(string $pathname, string $filePath, string $mimeType): string {
     $process = @proc_open(
-        [PHP_BINARY, __DIR__ . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'blob.js', 'put', $pathname, $filePath, $mimeType],
+        [blob_node_binary(), __DIR__ . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'blob.js', 'put', $pathname, $filePath, $mimeType],
         [0 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
         __DIR__,
@@ -130,7 +134,7 @@ function blob_store_file(string $pathname, string $filePath, string $mimeType): 
 
 function blob_delete_file(string $url): void {
     $process = @proc_open(
-        [PHP_BINARY, __DIR__ . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'blob.js', 'delete', $url],
+        [blob_node_binary(), __DIR__ . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'blob.js', 'delete', $url],
         [0 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
         __DIR__,
