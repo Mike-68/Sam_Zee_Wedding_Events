@@ -54,6 +54,20 @@ LIVE HOSTING
 - Delete setup_admin.php after creating the first administrator.
 - Back up database and uploaded images regularly.
 
+VERCEL DEPLOYMENT
+- Vercel runs the application in a PHP/Apache container. The database must be hosted separately and reachable from Vercel.
+- Create a public Vercel Blob store and connect it to the project. Enable the read-write token for PHP uploads.
+- Add these values as Vercel Secret environment variables for Production and Preview:
+  DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, DB_SSL_CA (when required),
+  SAM_ZEE_SITE_URL, SAM_ZEE_MAIL_FROM, SAM_ZEE_STORAGE=blob,
+  SAM_ZEE_SETUP_TOKEN, SAM_ZEE_ADMIN_USERNAME, SAM_ZEE_ADMIN_PASSWORD,
+  and BLOB_READ_WRITE_TOKEN.
+- Set SAM_ZEE_AUTO_MIGRATE=1 for the first deployment. The migration is safe to rerun.
+- Deploy with `npx vercel@latest` and select the Container framework when prompted.
+- Visit `/setup_admin.php?token=<SAM_ZEE_SETUP_TOKEN>` once, then remove the setup token and password variables and redeploy.
+- Keep database and Blob credentials out of source control. Never commit `.env` files.
+- Vercel's container filesystem is ephemeral. Uploaded media is stored in Vercel Blob; local `uploads/` storage is for development only.
+
 IMPORTANT SECURITY / PRODUCTION NOTES
 - This is a starter production-oriented implementation, but before public launch:
   * Change the default admin password and configure a verified recovery email plus working mail delivery.

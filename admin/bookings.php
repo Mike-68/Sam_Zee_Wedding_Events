@@ -69,7 +69,7 @@ $rows=db()->query('SELECT * FROM bookings ORDER BY created_at DESC')->fetchAll()
                 <td><?=e($b['event_type'])?><br><?=e($b['event_date']?:'Date not set')?><br><?=e($b['venue'])?><br>Guests: <?=e($b['guest_count']?:'—')?><br>Budget: <?=e($b['budget'])?></td>
                 <td>
                   <?=e($b['services'])?><br><?=e($b['message'])?>
-                  <?php if(!empty($b['media_path'])): ?><br><video class="booking-attachment-video" controls preload="metadata" src="../<?=e($b['media_path'])?>"></video><?php endif; ?>
+                  <?php if(!empty($b['media_path'])): ?><br><video class="booking-attachment-video" controls preload="metadata" src="<?=e(media_url($b['media_path'], '../'))?>"></video><?php endif; ?>
                 </td>
                 <td>
                   <form method="post">

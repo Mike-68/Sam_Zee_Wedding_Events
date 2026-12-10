@@ -122,7 +122,7 @@ $saved = $_GET['saved'] ?? '';
             <input type="hidden" name="action" value="profile">
             <div class="admin-profile-avatar">
               <?php if(!empty($admin['avatar_path'])): ?>
-                <img src="../<?=e($admin['avatar_path'])?>" alt="Current admin avatar">
+                <img src="<?=e(media_url($admin['avatar_path'], '../'))?>" alt="Current admin avatar">
               <?php else: ?>
                 <span aria-hidden="true"><?=e(strtoupper(substr($admin['username'],0,1)))?></span>
               <?php endif; ?>

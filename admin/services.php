@@ -270,7 +270,7 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
             </label>
             <?php if($edit && !empty($edit['media_path'])): ?>
               <div class="wide hero-media-preview">
-                <?php if($edit['media_type']==='video'): ?><video controls preload="metadata" src="../<?=e($edit['media_path'])?>"></video><?php else: ?><img src="../<?=e($edit['media_path'])?>" alt="Current service media"><?php endif; ?>
+                <?php if($edit['media_type']==='video'): ?><video controls preload="metadata" src="<?=e(media_url($edit['media_path'], '../'))?>"></video><?php else: ?><img src="<?=e(media_url($edit['media_path'], '../'))?>" alt="Current service media"><?php endif; ?>
               </div>
               <label class="wide"><span><input type="checkbox" name="remove_media" value="1"> Remove current service media</span></label>
             <?php endif; ?>
@@ -320,7 +320,7 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
                   <h3><?=e($card['title'])?></h3>
                   <?php if($media): ?>
                     <div class="hero-media-preview">
-                      <?php if($media['media_type']==='video'): ?><video controls preload="metadata" src="../<?=e($media['media_path'])?>"></video><?php else: ?><img src="../<?=e($media['media_path'])?>" alt="<?=e($card['title'])?> current media"><?php endif; ?>
+                      <?php if($media['media_type']==='video'): ?><video controls preload="metadata" src="<?=e(media_url($media['media_path'], '../'))?>"></video><?php else: ?><img src="<?=e(media_url($media['media_path'], '../'))?>" alt="<?=e($card['title'])?> current media"><?php endif; ?>
                     </div>
                   <?php else: ?>
                     <div class="service-media-admin-empty">No media uploaded</div>
@@ -343,7 +343,7 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
         <section class="admin-card">
           <h2>Experience section portrait</h2>
           <p class="muted">This portrait appears beside the “Experience You Can Count On” section on the homepage.</p>
-          <?php if($experiencePortrait): ?><div class="experience-portrait-preview"><img src="../<?=e($experiencePortrait)?>" alt="Current experience portrait"></div><?php else: ?><div class="service-media-admin-empty experience-portrait-preview">No portrait uploaded</div><?php endif; ?>
+          <?php if($experiencePortrait): ?><div class="experience-portrait-preview"><img src="<?=e(media_url($experiencePortrait, '../'))?>" alt="Current experience portrait"></div><?php else: ?><div class="service-media-admin-empty experience-portrait-preview">No portrait uploaded</div><?php endif; ?>
           <form class="admin-form" method="post" enctype="multipart/form-data">
             <input type="hidden" name="csrf" value="<?=e(csrf_token())?>">
             <input type="hidden" name="action" value="save-portrait">

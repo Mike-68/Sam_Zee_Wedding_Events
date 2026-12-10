@@ -1,0 +1,36 @@
+FROM node:20-bookworm-slim AS node-runtime
+
+FROM node:20-bookworm-slim AS node-dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+FROM php:8.3-apache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        libfreetype6-dev \
+        libjpeg62-turbo-dev \
+        libpng-dev \
+        libwebp-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" exif gd mysqli pdo_mysql \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /var/www/html
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-dependencies /app/node_modules ./node_modules
+
+COPY . .
+COPY docker/php.ini /usr/local/etc/php/conf.d/99-sam-zee.ini
+COPY docker/apache.conf /etc/apache2/conf-enabled/sam-zee.conf
+COPY docker/docker-entrypoint.sh /usr/local/bin/sam-zee-entrypoint
+
+RUN chmod +x /usr/local/bin/sam-zee-entrypoint \
+    && chown -R www-data:www-data /var/www/html/uploads
+
+EXPOSE 80
+ENTRYPOINT ["sam-zee-entrypoint"]
+CMD ["apache2-foreground"]

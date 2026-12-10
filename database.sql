@@ -98,6 +98,13 @@ CREATE TABLE settings (
  setting_value TEXT
 );
 
+CREATE TABLE app_sessions (
+ session_id VARCHAR(128) PRIMARY KEY,
+ session_data MEDIUMBLOB NOT NULL,
+ last_activity TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_app_sessions_last_activity (last_activity)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO hero_slides(eyebrow,title,highlight,description,media_type,media_path,primary_label,primary_url,secondary_label,secondary_url,proof_value,proof_label,sort_order,is_active) VALUES
 ('MAKE EVERY MOMENT MATTER','Music. Atmosphere.','Unforgettable moments.','Professional DJ, wedding entertainment and event services in Addis Ababa — thoughtfully coordinated for your occasion.','image','https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=85','Plan Your Event','booking.php','Explore Our Work','portfolio.php','10+ years','of entertainment experience',0,1);
 

@@ -137,8 +137,8 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
             <label>Project media (JPG, PNG, WEBP up to 5 MB; MP4, MOV or WEBM up to 100 MB)<input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mov,video/webm" <?=$edit?'':'required'?>></label>
             <label><span><input type="checkbox" name="featured" value="1" <?=!empty($form['featured'])?'checked':''?>> Feature this project</span>
               <?php if($edit): ?><br>
-                <?php if(($edit['media_type']??'image')==='video'): ?><video class="admin-thumbnail" controls muted preload="metadata" src="../<?=e($edit['image'])?>"></video>
-                <?php else: ?><img style="width:90px;margin-top:10px" src="../<?=e($edit['image'])?>" alt="Current project media"><?php endif; ?>
+                <?php if(($edit['media_type']??'image')==='video'): ?><video class="admin-thumbnail" controls muted preload="metadata" src="<?=e(media_url($edit['image'], '../'))?>"></video>
+                <?php else: ?><img style="width:90px;margin-top:10px" src="<?=e(media_url($edit['image'], '../'))?>" alt="Current project media"><?php endif; ?>
               <?php endif; ?>
             </label>
             <div class="wide admin-actions">
@@ -155,7 +155,7 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
               <tbody>
               <?php foreach($items as $item): ?>
                 <tr>
-                  <td><?php if(($item['media_type']??'image')==='video'): ?><video class="admin-thumbnail" controls muted preload="metadata" src="../<?=e($item['image'])?>"></video><?php else: ?><img src="../<?=e($item['image'])?>" alt=""><?php endif; ?></td>
+                  <td><?php if(($item['media_type']??'image')==='video'): ?><video class="admin-thumbnail" controls muted preload="metadata" src="<?=e(media_url($item['image'], '../'))?>"></video><?php else: ?><img src="<?=e(media_url($item['image'], '../'))?>" alt=""><?php endif; ?></td>
                   <td><?=e($item['title'])?></td><td><?=e($item['category'])?></td><td><?=$item['featured']?'Yes':'No'?></td>
                   <td><div class="admin-actions">
                     <a class="small-btn" href="?edit=<?=$item['id']?>">Edit</a>

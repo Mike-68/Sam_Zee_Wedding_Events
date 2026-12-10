@@ -34,9 +34,9 @@ $page_title = 'Portfolio';
       <?php foreach($items as $item): ?>
         <article class="gallery-item">
           <?php if(($item['media_type']??'image')==='video'): ?>
-            <video controls playsinline preload="metadata" aria-label="<?=e($item['title'])?> video" src="<?=e($item['image'])?>"></video>
+            <video controls playsinline preload="metadata" aria-label="<?=e($item['title'])?> video" src="<?=e(media_url($item['image']))?>"></video>
           <?php else: ?>
-            <img src="<?=e($item['image'])?>" alt="<?=e($item['title'])?>">
+            <img src="<?=e(media_url($item['image']))?>" alt="<?=e($item['title'])?>">
           <?php endif; ?>
           <div>
             <small><?=e($item['category'])?></small>

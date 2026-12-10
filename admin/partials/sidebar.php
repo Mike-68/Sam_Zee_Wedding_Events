@@ -25,7 +25,7 @@
   <div class="admin-sidebar__actions">
     <a class="admin-account-link <?=($admin_section ?? '')==='account'?'is-active':''?>" href="account.php">
       <?php if(!empty($_SESSION['admin_avatar'])): ?>
-        <img src="../<?=e($_SESSION['admin_avatar'])?>" alt="">
+        <img src="<?=e(media_url($_SESSION['admin_avatar'], '../'))?>" alt="">
       <?php else: ?>
         <span class="admin-account-link__initial" aria-hidden="true"><?=e(strtoupper(substr($_SESSION['admin_name']??'A',0,1)))?></span>
       <?php endif; ?>

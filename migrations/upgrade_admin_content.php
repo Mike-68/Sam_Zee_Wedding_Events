@@ -118,6 +118,13 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS admin_password_resets (
       FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+$pdo->exec("CREATE TABLE IF NOT EXISTS app_sessions (
+    session_id VARCHAR(128) PRIMARY KEY,
+    session_data MEDIUMBLOB NOT NULL,
+    last_activity TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_app_sessions_last_activity (last_activity)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
 if (!(int)$pdo->query('SELECT COUNT(*) FROM hero_slides')->fetchColumn()) {
     $pdo->prepare('INSERT INTO hero_slides
       (eyebrow,title,highlight,description,media_type,media_path,primary_label,primary_url,secondary_label,secondary_url,proof_value,proof_label,sort_order,is_active)

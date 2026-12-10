@@ -200,13 +200,22 @@ function admin_store_media(array $file, string $folder, array $allowedMimes, int
         throw new RuntimeException('That file type is not supported.');
     }
 
-    $targetDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
-    if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
-        throw new RuntimeException('The upload folder could not be created.');
+    $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+    $useBlob = blob_storage_enabled();
+    if ($useBlob) {
+        $targetPath = tempnam(sys_get_temp_dir(), 'sam_zee_media_');
+        if ($targetPath === false) {
+            throw new RuntimeException('A temporary media file could not be created.');
+        }
+        $targetPath .= '.' . $allowedMimes[$mime];
+    } else {
+        $targetDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
+        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+            throw new RuntimeException('The upload folder could not be created.');
+        }
+        $targetPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
     }
 
-    $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
-    $targetPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
     try {
         if (strpos($mime, 'image/') === 0) {
             admin_optimize_image($file['tmp_name'], $targetPath, $mime);
@@ -227,6 +236,16 @@ function admin_store_media(array $file, string $folder, array $allowedMimes, int
         throw new RuntimeException('The optimized media file could not be saved.');
     }
 
+    if ($useBlob) {
+        try {
+            return blob_store_file($folder . '/' . $filename, $targetPath, $mime);
+        } finally {
+            if (is_file($targetPath)) {
+                unlink($targetPath);
+            }
+        }
+    }
+
     return 'uploads/' . $folder . '/' . $filename;
 }
 
@@ -243,6 +262,11 @@ function admin_take_audio_removed_notice(): bool {
 }
 
 function admin_remove_media(?string $relativePath, string $folder): void {
+    if (preg_match('#^https?://[^/]+\.blob\.vercel-storage\.com/#i', (string)$relativePath)) {
+        blob_delete_file((string)$relativePath);
+        return;
+    }
+
     $prefix = 'uploads/' . $folder . '/';
     if (!$relativePath || strpos(str_replace('\\', '/', $relativePath), $prefix) !== 0) {
         return;

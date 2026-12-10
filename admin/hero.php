@@ -179,9 +179,9 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
             <?php if($edit): ?>
               <div class="wide hero-media-preview">
                 <?php if($edit['media_type']==='video'): ?>
-                  <video controls muted src="../<?=e($edit['media_path'])?>"></video>
+                  <video controls muted src="<?=e(media_url($edit['media_path'], '../'))?>"></video>
                 <?php else: ?>
-                  <img src="<?=e(strpos($edit['media_path'],'http')===0 ? $edit['media_path'] : '../'.$edit['media_path'])?>" alt="Current hero media">
+                  <img src="<?=e(media_url($edit['media_path'], '../'))?>" alt="Current hero media">
                 <?php endif; ?>
               </div>
             <?php endif; ?>
@@ -208,8 +208,8 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
               <?php foreach($slides as $slide): ?>
                 <tr>
                   <td>
-                    <?php if($slide['media_type']==='video'): ?><video class="admin-thumbnail" controls muted src="../<?=e($slide['media_path'])?>"></video>
-                    <?php else: ?><img src="<?=e(strpos($slide['media_path'],'http')===0 ? $slide['media_path'] : '../'.$slide['media_path'])?>" alt=""><?php endif; ?>
+                    <?php if($slide['media_type']==='video'): ?><video class="admin-thumbnail" controls muted src="<?=e(media_url($slide['media_path'], '../'))?>"></video>
+                    <?php else: ?><img src="<?=e(media_url($slide['media_path'], '../'))?>" alt=""><?php endif; ?>
                   </td>
                   <td><?=e($slide['title'])?><br><span class="muted"><?=e($slide['highlight'])?></span></td>
                   <td><?=e($slide['sort_order'])?></td>

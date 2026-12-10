@@ -12,9 +12,9 @@ require_once __DIR__.'/partials/service-media.php';
 <?php foreach($heroSlides as $i=>$slide): ?>
   <article class="hero-slider__slide<?=$i===0?' is-active':''?>" data-hero-slide aria-hidden="<?=$i===0?'false':'true'?>">
     <?php if($slide['media_type']==='video'): ?>
-      <video class="hero-slider__media" src="<?=e($slide['media_path'])?>" <?=$i===0?'autoplay':''?> muted playsinline loop preload="metadata" aria-hidden="true"></video>
+      <video class="hero-slider__media" src="<?=e(media_url($slide['media_path']))?>" <?=$i===0?'autoplay':''?> muted playsinline loop preload="metadata" aria-hidden="true"></video>
     <?php else: ?>
-      <img class="hero-slider__media" src="<?=e($slide['media_path'])?>" alt="">
+      <img class="hero-slider__media" src="<?=e(media_url($slide['media_path']))?>" alt="">
     <?php endif; ?>
     <div class="hero-shade"></div>
     <div class="container hero-content">
@@ -62,7 +62,7 @@ require_once __DIR__.'/partials/service-media.php';
   </div>
   <figure class="experience-portrait">
     <?php if($experiencePortrait): ?>
-      <img src="<?=e($experiencePortrait)?>" alt="Sam Zee portrait" loading="lazy">
+      <img src="<?=e(media_url($experiencePortrait))?>" alt="Sam Zee portrait" loading="lazy">
     <?php else: ?>
       <div class="experience-portrait__empty" role="img" aria-label="Portrait photo space"><span>Portrait photo</span></div>
     <?php endif; ?>
@@ -78,9 +78,9 @@ require_once __DIR__.'/partials/service-media.php';
       <?php foreach($items as $it): ?>
         <a class="gallery-item" href="portfolio.php">
           <?php if(($it['media_type']??'image')==='video'): ?>
-            <video autoplay muted loop playsinline preload="metadata" aria-label="<?=e($it['title'])?> video" src="<?=e($it['image'])?>"></video>
+            <video autoplay muted loop playsinline preload="metadata" aria-label="<?=e($it['title'])?> video" src="<?=e(media_url($it['image']))?>"></video>
           <?php else: ?>
-            <img src="<?=e($it['image'])?>" alt="<?=e($it['title'])?>">
+            <img src="<?=e(media_url($it['image']))?>" alt="<?=e($it['title'])?>">
           <?php endif; ?>
           <div><small><?=e($it['category'])?></small><h3><?=e($it['title'])?></h3></div>
         </a>
