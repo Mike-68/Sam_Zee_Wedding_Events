@@ -1,4 +1,4 @@
 Options -Indexes
-<FilesMatch "^(config\.php|database\.sql|setup_admin\.php)$">
+<FilesMatch "^(config\.php|database\.sql)$">
   Require all denied
 </FilesMatch>
