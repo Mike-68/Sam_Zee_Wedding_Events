@@ -62,7 +62,7 @@ VERCEL DEPLOYMENT
   SAM_ZEE_SITE_URL, SAM_ZEE_MAIL_FROM, SAM_ZEE_STORAGE=blob,
   SAM_ZEE_SETUP_TOKEN, SAM_ZEE_ADMIN_USERNAME, SAM_ZEE_ADMIN_PASSWORD,
   and BLOB_READ_WRITE_TOKEN.
-- Set SAM_ZEE_AUTO_MIGRATE=1 for the first deployment. The migration is safe to rerun.
+- Run the migration once through the protected setup route, or from a local CLI connected to the hosted database.
 - Deploy with `npx vercel@latest` and select the Container framework when prompted.
 - Visit `/setup_admin.php?token=<SAM_ZEE_SETUP_TOKEN>` once, then remove the setup token and password variables and redeploy.
 - Keep database and Blob credentials out of source control. Never commit `.env` files.

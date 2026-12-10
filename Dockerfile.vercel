@@ -26,11 +26,8 @@ COPY --from=node-dependencies /app/node_modules ./node_modules
 COPY . .
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-sam-zee.ini
 COPY docker/apache.conf /etc/apache2/conf-enabled/sam-zee.conf
-COPY docker/docker-entrypoint.sh /usr/local/bin/sam-zee-entrypoint
 
-RUN chmod +x /usr/local/bin/sam-zee-entrypoint \
-    && chown -R www-data:www-data /var/www/html/uploads
+RUN chown -R www-data:www-data /var/www/html/uploads
 
 EXPOSE 80
-ENTRYPOINT ["sam-zee-entrypoint"]
 CMD ["apache2-foreground"]
