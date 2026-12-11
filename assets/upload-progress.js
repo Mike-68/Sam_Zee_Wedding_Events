@@ -1,5 +1,6 @@
 (function () {
 const maxVideoUploadBytes = 100 * 1024 * 1024;
+const directUploadLimitBytes = 4 * 1024 * 1024;
 
 function makeNoticeDismissible(notice) {
   if (notice.querySelector('.notice-dismiss')) {
@@ -68,8 +69,8 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(functio
       return;
     }
 
-    event.preventDefault();
     if (videoFile.size > maxVideoUploadBytes) {
+      event.preventDefault();
       panel.hidden = false;
       bar.value = 0;
       percentage.textContent = '0%';
@@ -79,6 +80,60 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(functio
       return;
     }
 
+    if (videoFile.size > directUploadLimitBytes && form.dataset.mediaFolder && window.VercelBlob) {
+      event.preventDefault();
+      form.dataset.uploading = 'true';
+      panel.hidden = false;
+      bar.value = 0;
+      percentage.textContent = '0%';
+      status.classList.remove('upload-progress__error');
+      status.textContent = 'Uploading video directly…';
+
+      const submitButton = form.querySelector('button[type="submit"], button:not([type])');
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      window.VercelBlob.upload(videoFile.name, videoFile, {
+        access: 'public',
+        handleUploadUrl: 'blob-upload.php',
+        clientPayload: JSON.stringify({ folder: form.dataset.mediaFolder }),
+        onUploadProgress: function (progress) {
+          const value = Math.min(100, Math.floor(progress.percentage));
+          bar.value = value;
+          percentage.textContent = value + '%';
+          status.textContent = 'Uploading video directly…';
+        },
+      }).then(function (blob) {
+        let hiddenInput = form.querySelector('input[name="media_blob_url"]');
+        if (!hiddenInput) {
+          hiddenInput = document.createElement('input');
+          hiddenInput.type = 'hidden';
+          hiddenInput.name = 'media_blob_url';
+          form.append(hiddenInput);
+        }
+        hiddenInput.value = blob.url;
+        fileInputs.forEach(function (input) {
+          input.disabled = true;
+        });
+        status.textContent = 'Video uploaded. Processing…';
+        form.dataset.uploading = 'false';
+        if (submitButton) {
+          submitButton.disabled = false;
+        }
+        form.requestSubmit(submitButton);
+      }).catch(function (error) {
+        form.dataset.uploading = 'false';
+        status.classList.add('upload-progress__error');
+        status.textContent = error && error.message ? error.message : 'The video upload failed.';
+        if (submitButton) {
+          submitButton.disabled = false;
+        }
+      });
+      return;
+    }
+
+    event.preventDefault();
     if (form.dataset.uploading === 'true') {
       return;
     }

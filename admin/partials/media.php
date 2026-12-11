@@ -249,6 +249,67 @@ function admin_store_media(array $file, string $folder, array $allowedMimes, int
     return 'uploads/' . $folder . '/' . $filename;
 }
 
+function admin_store_remote_media(string $url, string $folder, array $allowedMimes, int $maxBytes, ?bool &$audioRemoved = null): string {
+    $audioRemoved = false;
+    $parts = parse_url($url);
+    if (!is_array($parts)
+        || ($parts['scheme'] ?? '') !== 'https'
+        || !preg_match('/(?:^|\.)blob\.vercel-storage\.com$/i', (string)($parts['host'] ?? ''))) {
+        throw new RuntimeException('The uploaded media URL is invalid.');
+    }
+
+    $sourcePath = tempnam(sys_get_temp_dir(), 'sam_zee_remote_');
+    if ($sourcePath === false) {
+        throw new RuntimeException('A temporary media file could not be created.');
+    }
+    $source = @fopen($url, 'rb');
+    $target = @fopen($sourcePath, 'wb');
+    if (!$source || !$target || !stream_copy_to_stream($source, $target)) {
+        if (is_resource($source)) {
+            fclose($source);
+        }
+        if (is_resource($target)) {
+            fclose($target);
+        }
+        unlink($sourcePath);
+        throw new RuntimeException('The uploaded media could not be downloaded for processing.');
+    }
+    fclose($source);
+    fclose($target);
+
+    try {
+        if (filesize($sourcePath) === false || filesize($sourcePath) > $maxBytes) {
+            throw new RuntimeException("The selected file exceeds this upload type's size limit.");
+        }
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($sourcePath);
+        if (!isset($allowedMimes[$mime])) {
+            throw new RuntimeException('That file type is not supported.');
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+        $targetPath = $sourcePath . '-optimized.' . $allowedMimes[$mime];
+        if (strpos($mime, 'image/') === 0) {
+            admin_optimize_image($sourcePath, $targetPath, $mime);
+        } else {
+            $audioRemoved = admin_optimize_video($sourcePath, $targetPath, $mime);
+        }
+        if (!is_file($targetPath) || filesize($targetPath) === 0) {
+            throw new RuntimeException('The optimized media file could not be saved.');
+        }
+
+        $finalUrl = blob_store_file($folder . '/' . $filename, $targetPath, $mime);
+        blob_delete_file($url);
+        return $finalUrl;
+    } finally {
+        foreach ([$sourcePath, $sourcePath . '-optimized.' . ($allowedMimes[$mime ?? ''] ?? 'tmp')] as $temporaryFile) {
+            if (is_file($temporaryFile)) {
+                unlink($temporaryFile);
+            }
+        }
+    }
+}
+
 function admin_set_audio_removed_notice(bool $audioRemoved): void {
     if ($audioRemoved) {
         $_SESSION['audio_removed_notice'] = true;

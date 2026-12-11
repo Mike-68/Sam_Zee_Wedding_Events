@@ -87,7 +87,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newMediaPath = null;
         $audioRemoved = false;
         $mediaPath = (string)($existing['media_path'] ?? '');
-        if (!$error && !empty($_FILES['media']['name'])) {
+        $remoteMediaUrl = trim((string)($_POST['media_blob_url'] ?? ''));
+        if (!$error && $remoteMediaUrl !== '') {
+            try {
+                $mimeTypes = $mediaType === 'video'
+                    ? ['video/mp4' => 'mp4', 'video/quicktime' => 'mp4', 'video/webm' => 'webm']
+                    : ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                $newMediaPath = admin_store_remote_media(
+                    $remoteMediaUrl,
+                    'hero',
+                    $mimeTypes,
+                    $mediaType === 'video' ? admin_video_max_bytes() : 5 * 1024 * 1024,
+                    $audioRemoved
+                );
+                $mediaPath = $newMediaPath;
+            } catch (RuntimeException $uploadError) {
+                $error = $uploadError->getMessage();
+            }
+        } elseif (!$error && !empty($_FILES['media']['name'])) {
             try {
                 $mimeTypes = $mediaType === 'video'
                     ? ['video/mp4' => 'mp4', 'video/quicktime' => 'mp4', 'video/webm' => 'webm']
@@ -163,7 +180,7 @@ $audioRemovedNotice = admin_take_audio_removed_notice();
         <section class="admin-card">
           <h2><?=$edit ? 'Edit hero slide' : 'Add hero slide'?></h2>
           <?php if($error): ?><div class="notice error"><?=e($error)?></div><?php endif; ?>
-          <form class="admin-form" method="post" enctype="multipart/form-data">
+          <form class="admin-form" method="post" enctype="multipart/form-data" data-media-folder="hero">
             <input type="hidden" name="csrf" value="<?=e(csrf_token())?>">
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="id" value="<?=e($edit['id']??'')?>">
