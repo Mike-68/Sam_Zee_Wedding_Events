@@ -1,3 +1,4 @@
+(function () {
 const maxVideoUploadBytes = 100 * 1024 * 1024;
 
 function makeNoticeDismissible(notice) {
@@ -171,3 +172,4 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(functio
     request.send(new FormData(form));
   });
 });
+})();
