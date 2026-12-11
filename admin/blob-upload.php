@@ -47,6 +47,7 @@ fclose($pipes[2]);
 $exitCode = proc_close($process);
 
 if ($exitCode !== 0) {
+    error_log('Vercel Blob client upload authorization failed: ' . ($stderr !== '' ? $stderr : 'Unknown error'));
     http_response_code(400);
     echo json_encode(['error' => $stderr !== '' ? $stderr : 'Blob upload authorization failed.']);
     exit;

@@ -94,7 +94,7 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(functio
         submitButton.disabled = true;
       }
 
-      window.VercelBlob.upload(videoFile.name, videoFile, {
+      window.VercelBlob.upload(form.dataset.mediaFolder + '/' + videoFile.name, videoFile, {
         access: 'public',
         handleUploadUrl: 'blob-upload.php',
         clientPayload: JSON.stringify({ folder: form.dataset.mediaFolder }),
