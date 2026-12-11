@@ -59,6 +59,10 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(functio
   }
 
   form.addEventListener('submit', function (event) {
+    if (form.dataset.directUploadComplete === 'true') {
+      return;
+    }
+
     const videoFile = fileInputs
       .map(function (input) { return input.files && input.files[0]; })
       .find(function (file) {
@@ -116,8 +120,8 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(functio
         fileInputs.forEach(function (input) {
           input.disabled = true;
         });
+        form.dataset.directUploadComplete = 'true';
         status.textContent = 'Video uploaded. Processing…';
-        form.dataset.uploading = 'false';
         if (submitButton) {
           submitButton.disabled = false;
         }
